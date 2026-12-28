@@ -57,7 +57,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       isRTL: language === 'ar',
       t: (key) => strings[language][key],
       formatDate: (date) =>
-        date.toLocaleString(language === 'zh' ? 'zh-CN' : language, {
+        // Android's Hermes falls back to the system locale for 'zh-CN'; the script subtag is needed.
+        date.toLocaleString(language === 'zh' ? 'zh-Hans-CN' : language, {
           dateStyle: 'medium',
           timeStyle: 'short',
         }),

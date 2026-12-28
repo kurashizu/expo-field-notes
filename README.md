@@ -39,6 +39,18 @@ Expo (SDK 58) 小样：带照片和到期提醒的事项清单。
 
 切换到或离开阿拉伯语时，原生应用会自动重载一次以应用布局方向。
 
+## 打安卓安装包
+
+需要 JDK 17 和 Android SDK（`ANDROID_HOME`）。打出的是独立 APK（调试签名，只用于演示）：
+
+```sh
+npx expo prebuild -p android
+cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+# 产物：app/build/outputs/apk/release/app-release.apk
+```
+
+安卓的定时提醒是非精确闹钟，通常晚一分钟以内；省电待机时可能更久。
+
 ## 部署网页版
 
 ```sh
