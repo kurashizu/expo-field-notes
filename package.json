@@ -50,7 +50,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test:rls": "bash supabase/tests/run.sh",
-    "deploy": "expo export -p web --clear && cp dist/index.html dist/404.html && touch dist/.nojekyll && npx -y gh-pages@6 -d dist --dotfiles"
+    "deploy": "bash scripts/deploy-web.sh"
   },
   "private": true
 }
