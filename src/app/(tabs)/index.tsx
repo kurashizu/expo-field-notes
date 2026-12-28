@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 
 import { Button, page, Row, Text, useColors } from '@/components/ui';
@@ -29,6 +29,13 @@ export default function ItemList() {
       setError((e as Error).message);
     }
   }, [t]);
+
+  // The focus effect does not fire when the tabs remount after signing in again, so load on mount too.
+  useEffect(() => {
+    // State is only set after the fetch resolves, so this cannot cascade renders.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+  }, [load]);
 
   useFocusEffect(
     useCallback(() => {
