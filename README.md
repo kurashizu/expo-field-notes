@@ -1,56 +1,71 @@
-# Welcome to your Expo app 👋
+# Field Notes
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo (SDK 58) 小样：带照片和到期提醒的事项清单。
 
-## Get started
+- Expo Router 三个标签页：列表、添加、设置
+- Supabase 邮箱登录；数据库和照片存储都用 RLS 按用户隔离
+- 拍照或从相册选图，上传到 Supabase Storage（私有桶，签名链接读取）
+- 到期本地提醒（iOS / Android）
+- 中文、English、العربية 切换，阿拉伯语下整个界面从右到左
 
-1. Install dependencies
+**Quick start (English):** create a Supabase project, run `supabase/migrations/0001_init.sql` in its SQL Editor, copy `.env.example` to `.env` and fill it in, then `npm install && npm start`.
 
-   ```bash
+## 运行
+
+需要 Node 22 和一个 Supabase 项目。
+
+1. **建表和存储桶**：Supabase 控制台 → SQL Editor，执行 `supabase/migrations/0001_init.sql`（只需一次）。
+2. **登录设置**：Authentication → Providers → Email。新项目默认要求邮件确认；演示时可关掉 “Confirm email”，注册后直接登录。
+3. **环境变量**：
+   ```sh
+   cp .env.example .env   # 填入 Project URL 和 publishable key
+   ```
+   这两个值本来就会打进客户端，数据靠 RLS 保护。**不要**填 secret / service_role key。
+4. **启动**：
+   ```sh
    npm install
+   npm start        # 按 w 打开网页版，或用手机扫码
    ```
 
-2. Start the app
+### 手机上用哪种方式
 
-   ```bash
-   npx expo start
-   ```
+| 方式 | 说明 |
+| --- | --- |
+| 开发构建 `npm run ios` / `npm run android` | 全部功能。需要 Xcode（仅 macOS）或 Android Studio。 |
+| Expo Go | 需要支持 SDK 58 的版本。**无法在应用内切换成从右到左**（Expo Go 会重置该设置）。 |
+| 网页版 | 支持 RTL；**没有本地提醒**。“拍照”在手机浏览器上调用相机，桌面浏览器上是选文件。 |
 
-In the output, you'll find options to open the app in a
+切换到或离开阿拉伯语时，原生应用会自动重载一次以应用布局方向。
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 导出网页版
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npx expo export -p web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+产物在 `dist/`，是单页应用。部署到静态托管时，把未匹配的路径回退到 `index.html`。`.env` 的值在导出时写进产物，改了要重新导出（加 `--clear`）。
 
-### Other setup steps
+本地预览：`npx expo serve`。
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## 检查
 
-## Learn more
+```sh
+npm run typecheck
+npm run lint
+npm run test:rls   # 在本地 Postgres 上验证 RLS：用户 B 读不到、改不了用户 A 的数据
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+`test:rls` 用最小桩模拟 Supabase 的 `auth` 和 `storage`，需要本地 Postgres 14+ 的超级用户连接，只应指向一次性的测试实例。
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## 目录
 
-## Join the community
+```
+src/app/          路由：sign-in 和 (tabs)/{index, add, settings}
+src/lib/          Supabase 客户端、登录状态、数据读写、提醒、多语言
+src/components/   通用控件和日期选择（原生 / 网页各一份）
+supabase/         建表脚本和 RLS 测试
+```
 
-Join our community of developers creating universal apps.
+## 提醒的行为
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+提醒按服务器上的数据同步：打开列表时，取消全部本地通知，再为未完成、未过期的事项重新安排（最多 60 条，iOS 上限 64）。退出登录时清空。在另一台设备上的改动，要在本机打开一次列表后才会反映到提醒里。
