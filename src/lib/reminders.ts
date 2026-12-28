@@ -39,12 +39,12 @@ const enqueue = (job: () => Promise<void>) => {
 export function syncReminders(items: Item[], title: string) {
   return enqueue(async () => {
     await Notifications.cancelAllScheduledNotificationsAsync();
-    if (!(await Notifications.getPermissionsAsync()).granted) return;
-
     const upcoming = items
       .filter((item) => !item.done && item.due_at && Date.parse(item.due_at) > Date.now())
       .sort((a, b) => Date.parse(a.due_at!) - Date.parse(b.due_at!))
       .slice(0, 60); // iOS keeps at most 64 pending notifications
+    // A new install or second device has due items but has never asked for permission.
+    if (upcoming.length === 0 || !(await ensureReminderPermission())) return;
 
     for (const item of upcoming) {
       await Notifications.scheduleNotificationAsync({

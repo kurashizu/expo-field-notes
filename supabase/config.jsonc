@@ -1,0 +1,10 @@
+{
+  // Only the settings listed here are pushed by `supabase config push`.
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "expo-field-notes",
+  "auth": {
+    "site_url": "https://kurashizu.github.io/expo-field-notes/",
+    // Demo: sign up and go straight in. The built-in mailer cannot serve outside addresses.
+    "email": { "enable_confirmations": false }
+  }
+}

@@ -5,7 +5,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LanguagePicker } from '@/components/language-picker';
 import { Button, Input, page, Text, useColors } from '@/components/ui';
 import { useI18n } from '@/lib/i18n';
+import type { Key } from '@/lib/strings';
 import { isConfigured, supabase } from '@/lib/supabase';
+
+const AUTH_ERRORS: Partial<Record<string, Key>> = {
+  invalid_credentials: 'wrongCredentials',
+  user_already_exists: 'alreadyRegistered',
+  weak_password: 'weakPassword',
+  validation_failed: 'invalidEmail',
+  email_address_invalid: 'invalidEmail',
+};
 
 export default function SignIn() {
   const { t } = useI18n();
@@ -16,6 +25,7 @@ export default function SignIn() {
   const [busy, setBusy] = useState(false);
 
   async function submit(mode: 'in' | 'up') {
+    if (!email.trim() || !password) return setMessage(t('credentialsRequired'));
     setBusy(true);
     setMessage('');
     const credentials = { email: email.trim(), password };
@@ -24,7 +34,10 @@ export default function SignIn() {
         ? await supabase.auth.signInWithPassword(credentials)
         : await supabase.auth.signUp(credentials);
     setBusy(false);
-    if (error) setMessage(error.message);
+    if (error) {
+      const key = AUTH_ERRORS[error.code ?? ''];
+      setMessage(key ? t(key) : error.message);
+    }
     else if (!data.session) setMessage(t('checkEmail'));
   }
 

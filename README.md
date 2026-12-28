@@ -8,6 +8,8 @@ Expo (SDK 58) 小样：带照片和到期提醒的事项清单。
 - 到期本地提醒（iOS / Android）
 - 中文、English、العربية 切换，阿拉伯语下整个界面从右到左
 
+**在线演示 / Live demo:** https://kurashizu.github.io/expo-field-notes/ （网页版；注册任意邮箱即可使用，请勿放真实数据）
+
 **Quick start (English):** create a Supabase project, run `supabase/migrations/0001_init.sql` in its SQL Editor, copy `.env.example` to `.env` and fill it in, then `npm install && npm start`.
 
 ## 运行
@@ -15,7 +17,7 @@ Expo (SDK 58) 小样：带照片和到期提醒的事项清单。
 需要 Node 22 和一个 Supabase 项目。
 
 1. **建表和存储桶**：Supabase 控制台 → SQL Editor，执行 `supabase/migrations/0001_init.sql`（只需一次）。
-2. **登录设置**：Authentication → Providers → Email。新项目默认要求邮件确认；演示时可关掉 “Confirm email”，注册后直接登录。
+2. **登录设置**：Authentication → Providers → Email。新项目默认要求邮件确认，而自带邮件服务发不到团队以外的地址；演示时关掉 “Confirm email”，注册后直接登录（也可改好 `supabase/config.jsonc` 里的 `site_url`，`npx supabase link` 后执行 `npx supabase config push`）。正式上线应配置自己的 SMTP 并重新开启确认。
 3. **环境变量**：
    ```sh
    cp .env.example .env   # 填入 Project URL 和 publishable key
@@ -37,15 +39,13 @@ Expo (SDK 58) 小样：带照片和到期提醒的事项清单。
 
 切换到或离开阿拉伯语时，原生应用会自动重载一次以应用布局方向。
 
-## 导出网页版
+## 部署网页版
 
 ```sh
-npx expo export -p web
+npm run deploy   # 导出并推送到 gh-pages 分支（GitHub Pages）
 ```
 
-产物在 `dist/`，是单页应用。部署到静态托管时，把未匹配的路径回退到 `index.html`。`.env` 的值在导出时写进产物，改了要重新导出（加 `--clear`）。
-
-本地预览：`npx expo serve`。
+产物是单页应用，`404.html` 是 `index.html` 的副本，用来支持直接访问子路径。部署路径在 `app.json` 的 `experiments.baseUrl`（现为 `/expo-field-notes`），换仓库名或域名时要改。`.env` 的值在导出时写进产物。
 
 ## 检查
 
